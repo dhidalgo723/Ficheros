@@ -6,6 +6,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileWriter;
 
 import javax.swing.JButton;
 import javax.swing.JFileChooser;
@@ -44,6 +45,7 @@ public class EditorText {
         // Panel barra NORTH - botones en fila
         JPanel barra = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
 
+        filechooser = new JFileChooser();
         save = new JButton("💾 Desar");
         open = new JButton("📂 Obrir");
         newFile = new JButton("📄 Nou");
@@ -71,16 +73,10 @@ public class EditorText {
         });
 
         // listener de guardar
-        save.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                // Obtenemos el texto
-                empty = new StringBuilder(text.getText()).toString();
-                empty = "";
-                // Actualizamos la etiqueta con la información de la reserva
-                text.setText(empty);
-            }
-        });
+        save.addActionListener(e -> Save(false));
+
+        // listener de guardar como
+        saveas.addActionListener(e -> Save(true));
 
         open.addActionListener(e -> Open());
 
@@ -96,25 +92,49 @@ public class EditorText {
     }
 
     public static void Open() {
+        // mostramos el dialogo para elegir el archivo a abrir
         int selection = filechooser.showOpenDialog(frame);
-        String texto = "";
-        char caracter;
-        FileInputStream textOpen = null;
-        int size;
+
+        // solo continuamos si el usuario ha seleccionado un archivo
         if (selection == JFileChooser.APPROVE_OPTION) {
             file = filechooser.getSelectedFile();
-        }
-        try {
-            textOpen = new FileInputStream(file);
-            size = textOpen.available();
-            for (int i = 0; i < size; i++) {
-                caracter = (char) textOpen.read();
-                texto += caracter;
+
+            String texto = "";
+            // usamos try-with-resources para cerrar el stream automaticamente
+            try (FileInputStream textOpen = new FileInputStream(file)) {
+                // cogemos el tamaño del archivo
+                int size = textOpen.available();
+                // leemos caracter por caracter para ir formando el string
+                for (int i = 0; i < size; i++) {
+                    texto += (char) textOpen.read();
+                }
+                // ponemos el texto leido en el editor
+                text.setText(texto);
+            } catch (Exception e) {
+                e.printStackTrace();
             }
+        }
+    }
+
+    // el parametro saveAs indica si forzamos el dialogo de "guardar como"
+    public static void Save(boolean saveAs) {
+        // si no hay ningun archivo abierto todavia
+        if (file == null || saveAs) {
+            // muestra el dialog de save
+            int selection = filechooser.showSaveDialog(frame);
+            // continuamos si el usuario ha cancelado el dialog
+            if (selection != JFileChooser.APPROVE_OPTION) {
+                return;
+            }
+            // guardamos el archivo seleccionado
+            file = filechooser.getSelectedFile();
+        }
+
+        // escribimos el contenido del editor en el archivo
+        try (FileWriter writer = new FileWriter(file)) {
+            writer.write(text.getText());
         } catch (Exception e) {
             e.printStackTrace();
-        } finally {
-            text.setText(texto);
         }
     }
 }
