@@ -30,27 +30,30 @@ public class EditorText {
     public static JFileChooser filechooser;
 
     public static void main(String[] args) {
+        // look and feel
         try {
             UIManager.setLookAndFeel("javax.swing.plaf.nimbus.NimbusLookAndFeel");
         } catch (Exception e) {
         }
 
-        // Frame con BorderLayout para controlar bien el espacio
+        // frame
         frame = new JFrame("Editor de Ficheros");
         frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         frame.setSize(400, 500);
         frame.setResizable(false);
         frame.setLayout(new BorderLayout());
 
-        // Panel barra NORTH - botones en fila
+        // panel
         JPanel barra = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
 
+        // los "inicializo" y/o los defino
         filechooser = new JFileChooser();
         save = new JButton("💾 Desar");
         open = new JButton("📂 Obrir");
         newFile = new JButton("📄 Nou");
         saveas = new JButton("💾➕ Desar com");
 
+        // aqui los añado al panel de barra
         barra.add(newFile);
         barra.add(open);
         barra.add(save);
@@ -62,12 +65,12 @@ public class EditorText {
         text.setLineWrap(true);       // hace salto de linea
         text.setWrapStyleWord(true);  // respeta las palabras al hacer el salto
 
+        // listener para un nuevo archivo
         newFile.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                // Obtenemos el texto
+                // hacemos que el texto de dentro del archivo se borre
                 empty = "";
-                // Actualizamos la etiqueta con la información de la reserva
                 text.setText(empty);
             }
         });
@@ -78,6 +81,7 @@ public class EditorText {
         // listener de guardar como
         saveas.addActionListener(e -> Save(true));
 
+        // listener de abrir archivo
         open.addActionListener(e -> Open());
 
         // Scroll cuando hay mucho texto
@@ -87,8 +91,8 @@ public class EditorText {
         frame.add(barra, BorderLayout.NORTH);
         frame.add(scroll, BorderLayout.CENTER);
 
-        frame.setLocationRelativeTo(null);
-        frame.setVisible(true);
+        frame.setLocationRelativeTo(null); // para centrarlo
+        frame.setVisible(true); // para que se vea
     }
 
     public static void Open() {
@@ -116,7 +120,8 @@ public class EditorText {
         }
     }
 
-    // el parametro saveAs indica si forzamos el dialogo de "guardar como"
+    // esta funcion hace que guardemos
+    // el booleano de saveas significa si esta guardado antes o no
     public static void Save(boolean saveAs) {
         // si no hay ningun archivo abierto todavia
         if (file == null || saveAs) {
@@ -126,7 +131,7 @@ public class EditorText {
             if (selection != JFileChooser.APPROVE_OPTION) {
                 return;
             }
-            // guardamos el archivo seleccionado
+            // guardamos el archivo seleccionado en file
             file = filechooser.getSelectedFile();
         }
 
