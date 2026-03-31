@@ -76,10 +76,10 @@ public class PracticaExam {
         // Le pasamos el texto que ha escrito el usuario en rutaorigen.
         analizar.addActionListener(e -> {
             leer(rutaorigen.getText()); // ERROR 6 CORREGIDO: el if(leer()) original no funcionaba
+            saveanalisis.setEnabled(true);
         });                                // porque leer() es void. Activamos el botón aquí después de leer.
 
-        save.addActionListener(e -> Save(false));
-        saveanalisis.addActionListener(e -> Password(password));
+        saveanalisis.addActionListener(e -> Save(false));
 
         // ERROR 7 ELIMINADO: el bloque "if (leer()) { saveanalisis.setEnabled(true); }"
         // original no compilaba porque leer() devuelve void, no boolean.
@@ -87,49 +87,57 @@ public class PracticaExam {
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.gridwidth = 1;
-        gbc.weightx = 0.3;
+        gbc.weightx = 1;
         panel.add(ruta1, gbc);
 
         gbc.gridx = 1;
-        gbc.weightx = 0.5;
+        gbc.weightx = 1;
+        gbc.gridwidth = 2;
         panel.add(rutaorigen, gbc);
 
-        gbc.gridx = 2;
+        gbc.gridx = 3;
         gbc.weightx = 0.2;
         panel.add(analizar, gbc);
 
+// --- CONFIGURACIÓN DE LOS SCROLLS ---
+        // Scroll 1 (Seguras)
         gbc.gridx = 0;
         gbc.gridy = 1;
-        gbc.weightx = 1;
-        gbc.gridwidth = 2;
+        gbc.gridwidth = 3;          // Ocupa las 3 columnas para que sea ancho
+        gbc.weightx = 1.0;
+        gbc.weighty = 1.0;          // <--- Esto le da el cuerpo vertical "cuadrado"
+        gbc.fill = GridBagConstraints.BOTH; // <--- Se expande en ambas direcciones
         panel.add(scroll, gbc);
 
+        // Scroll 2 (No Seguras)
         gbc.gridx = 0;
         gbc.gridy = 2;
-        gbc.weightx = 1;
-        gbc.gridwidth = 2;
+        gbc.gridwidth = 3;          // Ocupa las 3 columnas
+        gbc.weightx = 1.0;
+        gbc.weighty = 1.0;          // <--- Misma proporción que el anterior
+        gbc.fill = GridBagConstraints.BOTH;
         panel.add(scroll2, gbc);
 
+        // --- RESETEAR VALORES PARA LOS BOTONES DE ABAJO ---
+        // Es importante resetear weighty a 0 para que los botones no se estiren verticalmente
+        gbc.weighty = 0.0;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+
         gbc.gridx = 0;
-        gbc.gridy = 4;
-        gbc.weightx = 0.3;
+        gbc.gridy = 3;
         gbc.gridwidth = 1;
+        gbc.weightx = 0.3;
         panel.add(ruta2, gbc);
 
         gbc.gridx = 1;
-        gbc.weightx = 0.5;
-        gbc.gridwidth = 1;
+        gbc.weightx = 1;
+        gbc.gridwidth = 2;
         panel.add(rutadestino, gbc);
-
-        gbc.gridx = 2;
-        gbc.weightx = 0.2;
-        gbc.gridwidth = 1;
-        panel.add(save, gbc);
 
         // ERROR 8 AÑADIDO: faltaba añadir saveanalisis al panel.
         // El botón existía pero nunca se añadía a ningún sitio, era invisible.
-        gbc.gridx = 2;
-        gbc.gridy = 4;
+        gbc.gridx = 3;
+        gbc.gridy = 3;
         gbc.weightx = 0.2;
         gbc.gridwidth = 1;
         panel.add(saveanalisis, gbc);
